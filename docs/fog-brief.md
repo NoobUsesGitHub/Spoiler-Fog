@@ -1,7 +1,8 @@
 # Fog: Project Brief
 
 > Working name: **Fog** (also called "Spoiler Fog"). Spoiler-safe discussion for books, TV series and movies, gated by each person's progress.
-> Status: idea approved for development. Not all decisions are final; see "Open decisions" at the end.
+>
+> **This is background and long-term vision.** For the current scope, `docs/fog-prd.md` wins. For the stack, the club starter wins (see `CLAUDE.md`): MongoDB + Mongoose and Redux Toolkit / RTK Query, not PostgreSQL / Prisma / TanStack Query as proposed below.
 
 ---
 
@@ -127,7 +128,6 @@ type Progress = {
 type Comment = {
   id: string;
   authorId: string;
-  groupId?: string;
   anchor: StoryPoint;
   visibleFrom: StoryPoint;        // max(anchor, author progress) unless claimedSafe
   claimedSafe: boolean;           // author says "safe for anchor", so the spoiler guard runs
@@ -154,15 +154,21 @@ type SpoilerFact = {
   confidence: number;             // from votes and reports
 };
 
-type Group = { id: string; name: string; workIds: string[]; memberIds: string[] };
+// On hold (not in current scope):
+// type Group = { id: string; name: string; workIds: string[]; memberIds: string[] };
 ```
 
-The visibility query (concept):
+The visibility query (concept, MongoDB):
 
-```sql
-SELECT c.* FROM comments c
-JOIN progress p ON p.work_id = c.visible_from_work_id AND p.user_id = :viewer
-WHERE c.visible_from_position <= p.position;
+```ts
+// viewerOrder = the viewer's Progress.episodeOrder for this show
+Post.find({
+  showId,
+  $or: [
+    { authorId: viewerId },
+    { $expr: { $lte: [{ $ifNull: ['$fogOverrideOrder', '$episodeOrder'] }, viewerOrder] } },
+  ],
+});
 ```
 
 ---
@@ -171,8 +177,9 @@ WHERE c.visible_from_position <= p.position;
 
 | Tier | When | Contents |
 |---|---|---|
-| **MVP** | Weeks 1–6 | Login, works with a timeline, progress updates, comments with the "author's horizon" rule (filtered on the server), groups, **deployed** |
+| **MVP** | Weeks 1–6 | Login, works with a timeline, progress updates, comments with the "author's horizon" rule (filtered on the server), **deployed** |
 | **v1** | Weeks 7–11 | Sealed theories + automatic unlocking (scheduled job) + voting, friends' progress bars and discussion in real time |
+| **On hold** | Not scheduled | Groups (watch-alongs with members' progress). Decision, Dec 2026: not now |
 | **Stretch** | Week 12+ / after the semester | Edition/audiobook mapping, fog across media, spoiler guard (terms → embeddings → LLM), live premiere rooms, replay for movies |
 
 **Practical recommendation:** start with **TV series**, because TMDB provides the episode structure for free. For books, Open Library has no chapter data, so chapters have to be entered manually or by the community. Add books after the core works.
@@ -180,29 +187,27 @@ WHERE c.visible_from_position <= p.position;
 ### Rough weekly plan
 1. Weeks 1–2: monorepo setup, DB schema, auth
 2. Weeks 3–4: importing works and timelines from TMDB, progress screen
-3. Weeks 5–6: gated comments + groups, **MVP deploy**
+3. Weeks 5–6: gated posts and comments, **MVP deploy**
 4. Weeks 7–9: sealed theories, unlock job, voting
 5. Weeks 10–11: real-time (progress + discussion)
 6. Weeks 12–13: polish, tests on the visibility logic, demo prep
 
 ---
 
-## 9. Suggested stack
+## 9. Stack (from the club starter)
 
-- **Frontend:** Vite + React + TypeScript (strict), React Router, TanStack Query
-- **Backend:** Node + TypeScript (Fastify or Express)
-- **DB:** PostgreSQL + Prisma or Drizzle; **pgvector** for the spoiler guard (stretch)
-- **Shared types:** **Zod** schemas shared by client and server (monorepo, pnpm workspaces)
-- **Real-time:** WebSockets (Socket.IO) or SSE
-- **Scheduled jobs:** pg-boss (runs on Postgres, no Redis needed)
-- **External APIs:** TMDB (series/movies, needs attribution per their terms), Open Library (books)
-- **Hosting:** Docker Compose on the homelab, or any other host
+- **Frontend:** Vite + React 19 + TypeScript, React Router v7, Redux Toolkit + RTK Query, Tailwind v4 + shadcn/ui, React Hook Form + Zod, socket.io-client
+- **Backend:** Node 24 + Express 5 + TypeScript (tsx), MongoDB + Mongoose, helmet, cors
+- **Later:** a Socket.IO server for real-time; a job scheduler (for example Agenda or node-cron) for sealed theories; Atlas Vector Search or a separate store for the spoiler guard
+- **External APIs:** TMDB (series/movies, needs attribution), Open Library (books)
+
+The original proposal (PostgreSQL + Prisma, pg-boss, TanStack Query) was replaced by the starter.
 
 ---
 
 ## 10. "The meat" (what to tell the club)
 
-- Visibility filtering on the server across several dimensions (progress, groups, works)
+- Visibility filtering on the server across several dimensions (progress, works, author's horizon)
 - A complex data model: work → timeline → editions
 - Scheduled jobs (unlocking theories)
 - Real-time sync (progress, discussion)
