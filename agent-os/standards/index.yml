@@ -1,0 +1,9 @@
+css:
+  custom-effects:
+    description: Signature visuals as @utility (look) or one component (structure); fog card never gets post content
+  design-tokens:
+    description: Use Fog type scale and semantic color classes; no hex, palette colors or arbitrary values
+  palette:
+    description: index.css is the palette source of truth; shadcn var mapping, light+dark, green = you, tan = content
+  typography:
+    description: Serif for display/headline only, sans default for the rest, fonts loaded in index.html
