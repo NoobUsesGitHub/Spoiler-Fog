@@ -341,12 +341,12 @@ The fog check (milestone 3) is the riskiest and most important part. Everything 
 
 | # | Question | Options and notes | By when |
 |:---:|---|---|---|
-| 2 | How does the code talk to PostgreSQL? | Plain `pg` (write the SQL myself), Prisma, or Drizzle. | Before milestone 1 |
-| 3 | Which 3–5 shows go in the seed data? | Well-known shows with clear twists, so the demo makes sense. | Before milestone 1 |
-| 5 | How do we store "Want to start" (following a show before episode 1)? | `user_progress.episode_id` is required, so: allow it to be empty, or add a "before S1E1" position (order 0). | Before milestone 2 |
-| 6 | If an author further ahead tags an early episode, should the post fog at the author's own progress? | **A:** Trust the tag, and fix mistakes with fog-up votes (current design). **B:** "Author's horizon": the post fogs at the author's progress unless they mark it "safe for S1E2". B is safer; A is simpler. | Before milestone 3 |
-| 7 | When a user moves progress back, should posts they already read stay visible? | Rewatchers may want them; catcher-ups who set the wrong episode by mistake may not. | Before milestone 3 |
-| 8 | Where do we host the demo? | My home server (Docker Compose), or a free tier (for example Render for the server and Neon for PostgreSQL). | Before milestone 4 |
-| 9 | When "needs fog" voters disagree (S3E2 vs S3E5), which episode wins? | **Lowest:** more people see the post, but viewers at S3E2–S3E4 could still be spoiled. **Highest:** safest, but one troll can hide a post for long. Middle path: highest, once 2 voters agree. | Before fog-up votes |
-| 10 | What is karma for? | Just a number on the profile, or does it unlock something (like votes counting more)? | Before fog-up votes |
-| 11 | How does progress work for games? | Chapters, quests, a percentage, or not supported. | Later |
+| 1 | How does the code talk to PostgreSQL? | Plain `pg` (write the SQL myself), Prisma, or Drizzle. | Before milestone 1 |
+| 2 | Which 3–5 shows go in the seed data? | Well-known shows with clear twists, so the demo makes sense. | Before milestone 1 |
+| 3 | How do we store "Want to start" (following a show before episode 1)? | `user_progress.episode_id` is required, so: allow it to be empty, or add a "before S1E1" position (order 0). | Before milestone 2 |
+| 4 | If an author further ahead tags an early episode, should the post fog at the author's own progress? | **A:** Trust the tag, and fix mistakes with fog-up votes (current design). **B:** "Author's horizon": the post fogs at the author's progress unless they mark it "safe for S1E2". B is safer; A is simpler. | Before milestone 3 |
+| 5 | When a user moves progress back, should posts they already read stay visible? | Rewatchers may want them; catcher-ups who set the wrong episode by mistake may not. | Before milestone 3 |
+| 6 | Where do we host the demo? | My home server (Docker Compose), or a free tier (for example Render for the server and Neon for PostgreSQL). | Before milestone 4 |
+| 7 | When "needs fog" voters disagree (S3E2 vs S3E5), which episode wins? | **Lowest:** more people see the post, but viewers at S3E2–S3E4 could still be spoiled. **Highest:** safest, but one troll can hide a post for long. Middle path: highest, once 2 voters agree. | Before fog-up votes |
+| 8 | What is karma for? | Just a number on the profile, or does it unlock something (like votes counting more)? | Before fog-up votes |
+| 9 | How does progress work for games? | Chapters, quests, a percentage, or not supported. | Later |

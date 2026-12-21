@@ -201,7 +201,7 @@ WHERE p.show_id = $2
 
 - **Frontend:** Vite + React 19 + TypeScript, React Router v7, Redux Toolkit + RTK Query, Tailwind v4 + shadcn/ui, React Hook Form + Zod, socket.io-client
 - **Backend:** Node 24 + Express 5 + TypeScript (tsx), helmet, cors
-- **Database:** PostgreSQL (decided in PRD v0.3, replacing the starter's MongoDB). How the code talks to it (plain `pg`, Prisma or Drizzle) is still open: PRD section 09, question 2.
+- **Database:** PostgreSQL (decided in PRD v0.3, replacing the starter's MongoDB). How the code talks to it (plain `pg`, Prisma or Drizzle) is still open: PRD section 09, question 1.
 - **Later:** a Socket.IO server for real-time; a job scheduler (for example pg-boss or node-cron) for sealed theories; pgvector or a separate store for the spoiler guard
 - **External APIs:** TMDB (series/movies, needs attribution), Open Library (books)
 
@@ -242,7 +242,7 @@ WHERE p.show_id = $2
 - [ ] Which twists are the core (recommendation: timeline + sealed theories)
 - [ ] TV first or books first (recommendation: TV, via TMDB)
 - [x] Database and server: PostgreSQL + Express (PRD v0.3)
-- [ ] Plain `pg`, Prisma or Drizzle (PRD section 09, question 2)
+- [ ] Plain `pg`, Prisma or Drizzle (PRD section 09, question 1)
 - [ ] WebSockets or SSE
 - [ ] Final product name
 - [ ] The mentor's feedback on the pitch

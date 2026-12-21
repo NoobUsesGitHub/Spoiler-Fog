@@ -1,4 +1,6 @@
-// Your page! See the task list in the chat (design: docs/design-images/loginPage.png).
+// Your page! Task list: agent-os/specs/2026-12-21-1955-login-page/ (and the chat).
+// Ready for you: LOGIN_STRINGS (@/consts/strings/login), usernameSchema + LoginForm
+// (@/utils/username.schema), signIn (@/store/slices/user.slice).
 export function Login() {
   return (
     <main className="bg-fog-mist flex min-h-screen items-center justify-center">
