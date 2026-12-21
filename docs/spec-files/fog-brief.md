@@ -2,7 +2,7 @@
 
 > Working name: **Fog** (also called "Spoiler Fog"). Spoiler-safe discussion for books, TV series and movies, gated by each person's progress.
 >
-> **This is background and long-term vision.** For the current scope, `docs/fog-prd.md` wins. For the stack, the club starter wins (see `CLAUDE.md`): MongoDB + Mongoose and Redux Toolkit / RTK Query, not PostgreSQL / Prisma / TanStack Query as proposed below.
+> **This is background and long-term vision.** For the current scope, the stack and the data model, `fog-prd.md` wins (sections 03, 06 and 07). Stack, as of PRD v0.3: **PERN** (PostgreSQL, Express, React, Node.js, all TypeScript), on the club starter's frontend (Redux Toolkit / RTK Query, not TanStack Query).
 
 ---
 
@@ -158,17 +158,20 @@ type SpoilerFact = {
 // type Group = { id: string; name: string; workIds: string[]; memberIds: string[] };
 ```
 
-The visibility query (concept, MongoDB):
+The visibility query (concept, PostgreSQL, using the tables in PRD section 07):
 
-```ts
-// viewerOrder = the viewer's Progress.episodeOrder for this show
-Post.find({
-  showId,
-  $or: [
-    { authorId: viewerId },
-    { $expr: { $lte: [{ $ifNull: ['$fogOverrideOrder', '$episodeOrder'] }, viewerOrder] } },
-  ],
-});
+```sql
+-- $1 = viewer's user id, $2 = show id
+SELECT p.*, e.episode_order
+FROM posts p
+JOIN episodes e ON e.id = p.episode_id
+LEFT JOIN user_progress up ON up.user_id = $1 AND up.show_id = p.show_id
+LEFT JOIN episodes ve ON ve.id = up.episode_id
+WHERE p.show_id = $2
+  AND (p.user_id = $1 OR e.episode_order <= ve.episode_order);
+-- This returns only visible posts. A fogged post still needs a card, so the real
+-- query returns it too, without its body (only id, show and episode).
+-- Later (fog up): compare COALESCE(p.fog_override_order, e.episode_order).
 ```
 
 ---
@@ -194,14 +197,13 @@ Post.find({
 
 ---
 
-## 9. Stack (from the club starter)
+## 9. Stack (PERN, on the club starter)
 
 - **Frontend:** Vite + React 19 + TypeScript, React Router v7, Redux Toolkit + RTK Query, Tailwind v4 + shadcn/ui, React Hook Form + Zod, socket.io-client
-- **Backend:** Node 24 + Express 5 + TypeScript (tsx), MongoDB + Mongoose, helmet, cors
-- **Later:** a Socket.IO server for real-time; a job scheduler (for example Agenda or node-cron) for sealed theories; Atlas Vector Search or a separate store for the spoiler guard
+- **Backend:** Node 24 + Express 5 + TypeScript (tsx), helmet, cors
+- **Database:** PostgreSQL (decided in PRD v0.3, replacing the starter's MongoDB). How the code talks to it (plain `pg`, Prisma or Drizzle) is still open: PRD section 09, question 2.
+- **Later:** a Socket.IO server for real-time; a job scheduler (for example pg-boss or node-cron) for sealed theories; pgvector or a separate store for the spoiler guard
 - **External APIs:** TMDB (series/movies, needs attribution), Open Library (books)
-
-The original proposal (PostgreSQL + Prisma, pg-boss, TanStack Query) was replaced by the starter.
 
 ---
 
@@ -239,7 +241,8 @@ The original proposal (PostgreSQL + Prisma, pg-boss, TanStack Query) was replace
 
 - [ ] Which twists are the core (recommendation: timeline + sealed theories)
 - [ ] TV first or books first (recommendation: TV, via TMDB)
-- [ ] Prisma or Drizzle; Fastify or Express
+- [x] Database and server: PostgreSQL + Express (PRD v0.3)
+- [ ] Plain `pg`, Prisma or Drizzle (PRD section 09, question 2)
 - [ ] WebSockets or SSE
 - [ ] Final product name
 - [ ] The mentor's feedback on the pitch
